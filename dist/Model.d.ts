@@ -105,6 +105,11 @@ export declare class Model {
     sortings?: Record<string, SortKey[]>;
     /** Named filters. */
     filters?: Record<string, ModelFilter>;
+    /**
+     * Fields that name a record to people, in order, e.g. ['familyName', 'firstName']: references to the model show
+     * them, and its records are searched by them. See titleFields.
+     */
+    title?: string[];
     /** Keys the model format doesn't define, e.g. form options of a UI bridge, are kept as they are. */
     constructor(data: any);
     static fromJSON(data: any): Model;

@@ -74,6 +74,13 @@ chooses `<name>.eq`, `.ne`, `.lt`, `.lte`, `.gt`, `.gte`; sort orders and filter
 filter option says whether the client gives a value (`input: 'value'`, of `valueType`) or only switches it on
 (`'switch'`). Names given twice, or names of unknown fields, are errors.
 
+A model with a title also gets the `search` filter (`SEARCH_FILTER`): records whose title fields contain the text,
+ignoring case; its option has `search`, the fields. `titleFields(model)` gives the title: the model's `title`, e.g.
+`['familyName', 'firstName']`, or else the first text field named `name`, `title`, `label`, `username`,
+`displayName` or `fullName` (`TITLE_FIELD_NAMES`); none otherwise. User interfaces choose the record a foreign key
+refers to in a combobox searched this way, so every model that is referred to needs a title. A filter the model
+names `search` itself is kept instead.
+
 ### Sets of models
 
 A `ModelSet` holds related models, such as the tables of one database, by their unique names:
@@ -84,6 +91,7 @@ const shop = ModelSet.fromJSON([userJson, orderJson, productJson])
 shop.get('Order')        // the model, or undefined
 shop.names               // ['User', 'Order', 'Product']
 for (const model of shop) { ... }
+shop.unsearchableReferences()   // foreign keys to models without a title (or not in the set): [] when all are fine
 ```
 
 ## Bridges

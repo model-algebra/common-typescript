@@ -7,5 +7,5 @@ export type {
     Rule, Op, TableConstraint, Index, Targets,
     SortDefinition, FilterDefinition, ArgumentType, Sortable, Filterable, SortKey, ModelFilter,
 } from "./Model.js";
-export { sortOptions, filterOptions, OP_NAMES, RESERVED_PARAMETERS } from "./ListOptions.js";
+export { sortOptions, filterOptions, titleFields, OP_NAMES, RESERVED_PARAMETERS, SEARCH_FILTER, TITLE_FIELD_NAMES } from "./ListOptions.js";
 export type { ListModel, SortOption, FilterOption } from "./ListOptions.js";

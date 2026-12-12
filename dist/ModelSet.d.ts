@@ -11,6 +11,12 @@ export declare class ModelSet implements Iterable<Model> {
     get size(): number;
     get(name: string): Model | undefined;
     has(name: string): boolean;
+    /**
+     * Foreign keys whose referenced record can't be chosen by name: the referenced model is not in the set, or has no
+     * title (titleFields), so it has no search filter. User interfaces choose references in a combobox searched by
+     * title; give such models a title. One message per foreign key, empty when all are fine.
+     */
+    unsearchableReferences(): string[];
     [Symbol.iterator](): Iterator<Model>;
     /** Builds the set from models in JSON form, as Model.fromJSON() reads them. */
     static fromJSON(data: any[]): ModelSet;

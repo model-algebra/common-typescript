@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { filterOptions, sortOptions, type ListModel } from './ListOptions.js';
+import { filterOptions, SEARCH_FILTER, sortOptions, titleFields, type ListModel } from './ListOptions.js';
+import { ModelSet } from './ModelSet.js';
 
 const person: ListModel = {
     metadata: { name: 'Person' },
@@ -90,3 +91,42 @@ describe('filterOptions', () => {
             .toThrow('Filter a of model A names unknown field x');
     });
 });
+
+describe('titles', () => {
+    const city: ListModel = { metadata: { name: 'City' }, fields: [{ name: 'id', type: 'INT64' }, { name: 'name', type: 'STRING' }] };
+    const person: ListModel = { metadata: { name: 'Person' }, fields: [{ name: 'lastName', type: 'STRING' }, { name: 'firstName', type: 'TEXT' }] };
+
+    it('are declared or derived, and give the search filter', () => {
+        expect(titleFields(city)).toEqual(['name']);
+        expect(titleFields(person)).toEqual([]);
+        expect(filterOptions(person).some(o => o.name === SEARCH_FILTER)).toBe(false);
+        const titled = { ...person, title: ['lastName', 'firstName'] };
+        expect(filterOptions(titled).find(o => o.name === SEARCH_FILTER)).toEqual({
+            name: 'search', definitionName: 'search', scope: 'model', input: 'value',
+            valueType: { type: 'STRING' }, search: ['lastName', 'firstName'],
+        });
+    });
+
+    it('keep a filter the model names search, and name only fields of the model', () => {
+        const own = { ...person, title: ['lastName'], filters: { search: { predicate: 'isVerified' } } };
+        expect(filterOptions(own).filter(o => o.name === SEARCH_FILTER)).toEqual([
+            { name: 'search', definitionName: 'search', scope: 'model', predicate: 'isVerified', input: 'switch' },
+        ]);
+        expect(() => filterOptions({ ...person, title: ['nickname'] })).toThrow(/nickname/);
+    });
+
+    it('make the references of a model set searchable', () => {
+        const set = ModelSet.fromJSON([
+            city,
+            { metadata: { name: 'Person' }, fields: [{ name: 'id', type: 'INT64' }, { name: 'born', type: 'DATE' }] },
+            { metadata: { name: 'Visit' }, fields: [
+                { name: 'cityId', type: 'INT64', constraints: { foreignKey: { ref: 'City', field: 'id' } } },
+                { name: 'personId', type: 'INT64', constraints: { foreignKey: { ref: 'Person', field: 'id' } } },
+            ] },
+        ].map(m => ({ ...m, metadata: { ...m.metadata, version: '1.0.0' } })));
+        const problems = set.unsearchableReferences();
+        expect(problems).toHaveLength(1);
+        expect(problems[0]).toMatch(/^Visit.personId refers to Person/);
+    });
+});
+

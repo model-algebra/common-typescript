@@ -97,6 +97,11 @@ export class Model {
     sortings;
     /** Named filters. */
     filters;
+    /**
+     * Fields that name a record to people, in order, e.g. ['familyName', 'firstName']: references to the model show
+     * them, and its records are searched by them. See titleFields.
+     */
+    title;
     /** Keys the model format doesn't define, e.g. form options of a UI bridge, are kept as they are. */
     constructor(data) {
         Object.assign(this, data);

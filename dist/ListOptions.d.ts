@@ -13,6 +13,8 @@ export interface ListModel {
     }>;
     sortings?: Record<string, SortKey[]>;
     filters?: Record<string, ModelFilter>;
+    /** Fields that name a record; see titleFields. */
+    title?: string[];
 }
 export interface SortOption {
     /** Key in sort parameters. */
@@ -46,10 +48,25 @@ export interface FilterOption {
     /** Type of the value the client gives: 'field' for one of the field's type. */
     valueType?: 'field' | ArgumentType;
     scope: 'field' | 'model';
+    /** The search filter (SEARCH_FILTER): the title fields whose text it looks for. */
+    search?: string[];
 }
 export declare const OP_NAMES: Record<Op, string>;
 /** Names list parameters have or may have, which filters can't take. */
 export declare const RESERVED_PARAMETERS: string[];
+/**
+ * Name of the filter of a model with a title (titleFields): records whose title fields contain the text, ignoring
+ * case. A model that defines a filter or field filter of this name keeps its own.
+ */
+export declare const SEARCH_FILTER = "search";
+/** Names of the fields a model's title is taken from when it declares none, in order of preference. */
+export declare const TITLE_FIELD_NAMES: string[];
+/**
+ * Fields that name a record: those of `title`, or else the first text field named as in TITLE_FIELD_NAMES; none
+ * when the model has neither. A model with a title can be searched by it (the SEARCH_FILTER filter), so that a
+ * reference to one of its records can be chosen by name.
+ */
+export declare function titleFields(model: ListModel): string[];
 /** The ways records of the model can be sorted. */
 export declare function sortOptions(model: ListModel): SortOption[];
 /** The filters of the model's records: one per parameter. */
