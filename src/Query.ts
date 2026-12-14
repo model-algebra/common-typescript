@@ -5,7 +5,7 @@ import type { FilterDefinition, Filterable, SortDefinition, Sortable } from "./M
  * in every case; the one definition of true or of an unnamed definition is named "".
  */
 
-const SORT_KEYS = new Set(['function', 'direction', 'nulls']);
+const SORT_KEYS = new Set(['function', 'direction', 'firstDirection', 'nulls']);
 const FILTER_KEYS = new Set(['op', 'ops', 'value', 'otherField', 'function', 'predicate', 'argument']);
 
 // Keys of a single definition whose values may be objects; values of all other keys of a map are definitions

@@ -19,7 +19,7 @@ export interface ListModel {
 export interface SortOption {
     /** Key in sort parameters. */
     key: string;
-    /** Directions records can be sorted in by this key. */
+    /** Directions records can be sorted in by this key, the one to sort in first at the start. */
     directions: Array<'asc' | 'desc'>;
     /** For a sortable field: the field, the name of its definition ('' if unnamed) and the definition. */
     field?: string;

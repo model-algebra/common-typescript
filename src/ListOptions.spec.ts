@@ -11,7 +11,7 @@ const person: ListModel = {
         { name: 'age', type: 'INT16', sortable: { direction: 'desc' }, filterable: { ops: ['>=', '<='] } },
         { name: 'status', type: 'TEXT', filterable: { active: { op: '=', value: 'ACTIVE' }, blank: { predicate: 'isBlank' } } },
         { name: 'endsAt', type: 'DATE', filterable: { op: '>=', otherField: 'startsAt' } },
-        { name: 'startsAt', type: 'DATE' },
+        { name: 'startsAt', type: 'DATE', sortable: { firstDirection: 'desc' } },
     ],
     sortings: { byName: [{ field: 'lastName' }, { field: 'firstName' }] },
     filters: {
@@ -29,15 +29,17 @@ describe('sortOptions', () => {
             ['lastName.caseless', ['asc', 'desc']],
             ['firstName', ['asc', 'desc']],
             ['age', ['desc']],
+            ['startsAt', ['desc', 'asc']],
             ['byName', ['asc']],
         ]);
         expect(sortOptions(person)[1]).toMatchObject({ field: 'lastName', definitionName: 'caseless', definition: { function: 'lower' } });
-        expect(sortOptions(person)[4].sortKeys).toEqual([{ field: 'lastName' }, { field: 'firstName' }]);
+        expect(sortOptions(person)[5].sortKeys).toEqual([{ field: 'lastName' }, { field: 'firstName' }]);
     });
 
     it.each([
         ['sort orders named like sort keys', { sortings: { firstName: [{ field: 'lastName' }] } }, 'Sort key firstName of model Person is defined twice'],
         ['sort orders of unknown fields', { sortings: { byX: [{ field: 'x' }] } }, 'Sort order byX of model Person names unknown field x'],
+        ['a first direction the field does not allow', { fields: [{ name: 'age', type: 'INT16', sortable: { direction: 'asc' as const, firstDirection: 'desc' as const } }], sortings: undefined }, 'Field age of model Person is sorted first desc, which its direction asc does not allow'],
     ])('reject %s', (_, extra, message) => {
         expect(() => sortOptions({ ...person, ...extra })).toThrow(message);
     });

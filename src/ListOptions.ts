@@ -25,7 +25,7 @@ export interface ListModel {
 export interface SortOption {
     /** Key in sort parameters. */
     key: string;
-    /** Directions records can be sorted in by this key. */
+    /** Directions records can be sorted in by this key, the one to sort in first at the start. */
     directions: Array<'asc' | 'desc'>;
     /** For a sortable field: the field, the name of its definition ('' if unnamed) and the definition. */
     field?: string;
@@ -102,9 +102,12 @@ export function sortOptions(model: ListModel): SortOption[] {
     for (const field of model.fields)
         for (const [definitionName, definition] of Object.entries(sortDefinitions(field.sortable))) {
             const direction = definition.direction ?? 'both';
+            const first = definition.firstDirection;
+            if (first !== undefined && direction !== 'both' && first !== direction)
+                throw new Error(`Field ${field.name} of model ${model.metadata.name} is sorted first ${first}, which its direction ${direction} does not allow`);
             options.push({
                 key: optionKey(field.name, definitionName),
-                directions: direction === 'both' ? ['asc', 'desc'] : [direction],
+                directions: direction !== 'both' ? [direction] : first === 'desc' ? ['desc', 'asc'] : ['asc', 'desc'],
                 field: field.name, definitionName, definition,
             });
         }

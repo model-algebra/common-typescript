@@ -37,6 +37,8 @@ export interface SortDefinition {
     function?: string;
     /** Directions clients may sort in (default: both). */
     direction?: "asc" | "desc" | "both";
+    /** Direction clients sort in first, e.g. on the first click on a column (default: asc, or the one allowed). */
+    firstDirection?: "asc" | "desc";
     nulls?: "first" | "last";
 }
 /** Type of the value a client gives a predicate, as fields declare types. */
